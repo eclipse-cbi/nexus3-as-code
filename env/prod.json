@@ -53,7 +53,7 @@
         "storage": {
           "blob_store_name": "blobs-proxy-maven2",
           "strict_content_type_validation": true,
-          "blobstore_soft_quota_limit": 290
+          "blobstore_soft_quota_limit": 45
         },
         "negative_cache": {
           "enabled": true,
@@ -75,7 +75,7 @@
         "storage": {
           "blob_store_name": "blobs-proxy-maven2",
           "strict_content_type_validation": true,
-          "blobstore_soft_quota_limit": 95
+          // "blobstore_soft_quota_limit": 95
         },
         "negative_cache": {
           "enabled": true,
@@ -336,11 +336,19 @@
     { "id": "ee4j.yasson", "template": "maven2StagingOnly" },
     { "id": "ee4j.yasson", "template": "maven2Standard" },
     {
+      "id": "foundation-internal.eclipsefdn",
+      "template": "custom",
+      "config": {
+        "project_id": "foundation-internal.eclipsefdn",
+        "external_blobstore": false
+      }
+    },
+    {
       "id": "foundation-internal.webdev",
       "template": "custom",
       "config": {
         "project_id": "foundation-internal.webdev",
-        "external_blobstore": true,
+        "external_blobstore": false,
         "repositories": [
           {
             "type": "maven2",
@@ -375,11 +383,13 @@
           {
             "type": "maven2",
             "custom_name": "webdev-maven2",
+            "storage": { "blob_store_name": "foundation-internal-webdev" },
             "members": ["webdev-maven2-releases", "webdev-maven2-snapshots"]
           },
           {
             "type": "maven2",
             "custom_name": "eclipsefdn-maven2",
+            "storage": { "blob_store_name": "foundation-internal-eclipsefdn" },
             "members": ["eclipsefdn-maven2-releases", "eclipsefdn-maven2-snapshots"]
           }
         ]
@@ -454,7 +464,7 @@
       "config": {
         "project_id": "technology.cbi",
         "repositories": [
-          { "type": "docker", "env": "internal" },
+          { "type": "docker", "env": "internal", "docker": { "https_port": 18443 } },
           { "type": "npm", "env": "internal" },
           { "type": "pypi", "env": "internal" },
           { "type": "helm", "env": "internal" },

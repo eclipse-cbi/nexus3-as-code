@@ -99,6 +99,7 @@ locals {
         proxy_group          = []
         custom_members       = try(group.members, null)
         online               = try(group.online, true)
+        storage              = try(group.storage, {})
       } if try(group.members, null) != null # Only include groups with explicit members
     ]
   ])
@@ -228,7 +229,9 @@ locals {
         # Override blob_store_name with project-specific blobstore if available
         length(var.project_blobstores) > 0 && lookup(var.project_blobstores, groups.project_id, null) != null ? {
           blob_store_name = var.project_blobstores[groups.project_id]
-        } : {}
+        } : {},
+        # Explicit group storage overrides everything (including project blobstore)
+        try(groups.storage, {})
       )
 
       maven = merge(

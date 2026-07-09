@@ -46,7 +46,8 @@ locals {
                 } : {}
               )
             ) : {},
-            try(repo.storage, {})
+            try(repo.storage, {}),
+            try(repo.env, "") == "releases" ? { write_policy = "ALLOW_ONCE" } : {}
           )
 
           cleanup = merge(
