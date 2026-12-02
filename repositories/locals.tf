@@ -36,6 +36,8 @@ locals {
           storage = merge(
             var.default_storage_config,
             try(var.defaults.repositories[repo.type].storage, {}),
+            # Release content is immutable; an explicit storage.write_policy can still override
+            try(repo.env, "") == "releases" || try(repo.maven.version_policy, "") == "RELEASE" ? { write_policy = "ALLOW_ONCE" } : {},
             # Override blob_store_name with project-specific blobstore if available and not explicitly set
             try(repo.storage.blob_store_name, null) == null ? (
               try(project.blobstore_name, null) != null ? {
@@ -46,8 +48,7 @@ locals {
                 } : {}
               )
             ) : {},
-            try(repo.storage, {}),
-            try(repo.env, "") == "releases" ? { write_policy = "ALLOW_ONCE" } : {}
+            try(repo.storage, {})
           )
 
           cleanup = merge(
@@ -80,6 +81,8 @@ locals {
       maven = merge(
         var.default_maven_config,
         try(var.defaults.repositories.maven2.maven, {}),
+        # releases/snapshots repos must not fall back to MIXED
+        lookup({ releases = { version_policy = "RELEASE" }, snapshots = { version_policy = "SNAPSHOT" } }, repo.env, {}),
         try(repo.maven, {})
       )
     }) if repo != null && repo.type == "maven2"
